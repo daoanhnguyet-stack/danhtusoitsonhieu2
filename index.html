@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plural Nouns Adventure - Bé Học Danh Từ Số Nhiều</title>
+  <!-- Tailwind CSS cho thiết kế linh hoạt -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font Quicksand - font chữ bo tròn siêu dễ thương cho bé -->
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      min-height: 100vh;
+    }
+    .custom-shadow {
+      box-shadow: 0 12px 0px 0px rgba(186, 230, 253, 1), 0 15px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+    .btn-pop {
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .btn-pop:hover {
+      transform: translateY(-4px);
+    }
+    .btn-pop:active {
+      transform: translateY(2px);
+    }
+    /* Hiệu ứng rung khi chọn sai */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .shake-effect {
+      animation: shake 0.4s ease-in-out;
+    }
+    /* Tab hoạt động */
+    .tab-active {
+      background-color: #fef08a !important;
+      border-color: #eab308 !important;
+      color: #854d0e !important;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4 md:p-8 select-none">
+
+  <!-- Canvas hiệu ứng pháo hoa chúc mừng -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Container chính -->
+  <div class="w-full max-w-3xl bg-white border-4 border-sky-300 rounded-3xl p-6 md:p-8 custom-shadow relative overflow-hidden">
+    
+    <!-- HEADER GAME (Hiện ở tất cả màn hình) -->
+    <div class="flex items-center justify-between border-b-2 border-dashed border-sky-100 pb-4 mb-6">
+      <div class="flex items-center space-x-2">
+        <span class="text-3xl">🦉</span>
+        <div>
+          <h1 class="text-xl md:text-2xl font-bold text-sky-600">Plural Adventure</h1>
+          <p class="text-xs text-sky-400 font-semibold">Bé Vui Học Danh Từ Số Nhiều</p>
+        </div>
+      </div>
+      <!-- Tắt mở âm thanh -->
+      <button id="sound-btn" onclick="toggleSound()" class="bg-sky-100 text-sky-600 p-2.5 rounded-full hover:bg-sky-200 transition-colors flex items-center justify-center">
+        <svg id="sound-svg" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M12 18.75V5.25L7.75 9.5H4.5v5h3.25L12 18.75z" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- MÀN HÌNH CHÀO MỪNG (WELCOME SCREEN) -->
+    <div id="screen-welcome" class="space-y-6">
+      <div class="text-center space-y-3">
+        <div class="inline-block bg-sky-50 rounded-2xl p-4">
+          <!-- Mascot Owl dễ thương vẽ bằng SVG -->
+          <svg class="w-24 h-24 mx-auto" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="25" width="60" height="60" rx="30" fill="#4B5563" />
+            <rect x="25" y="30" width="50" height="50" rx="25" fill="#374151" />
+            <path d="M 35 60 Q 50 75 65 60 Q 50 50 35 60 Z" fill="#F3F4F6" />
+            <circle cx="38" cy="45" r="12" fill="#FFFFFF" />
+            <circle cx="38" cy="45" r="8" fill="#FBBF24" />
+            <circle cx="38" cy="45" r="4" fill="#000000" />
+            <circle cx="62" cy="45" r="12" fill="#FFFFFF" />
+            <circle cx="62" cy="45" r="8" fill="#FBBF24" />
+            <circle cx="62" cy="45" r="4" fill="#000000" />
+            <circle cx="40" cy="43" r="2" fill="#FFFFFF" />
+            <circle cx="64" cy="43" r="2" fill="#FFFFFF" />
+            <polygon points="50,50 45,58 55,58" fill="#F59E0B" />
+            <polygon points="20,30 25,15 40,25" fill="#374151" />
+            <polygon points="80,30 75,15 60,25" fill="#374151" />
+          </svg>
+        </div>
+        <h2 class="text-2xl md:text-3xl font-bold text-gray-800">Chào mừng Bé lớp 3!</h2>
+        <p class="text-gray-600 max-w-md mx-auto text-sm md:text-base">Hãy cùng Thầy Cú chinh phục thử thách <b>30 câu hỏi danh từ số nhiều</b> và thu thập thật nhiều sao vàng nhé! ⭐</p>
+      </div>
+
+      <!-- Sách Bí Kíp Ngắn Gọn trước khi chơi -->
+      <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 md:p-5">
+        <h3 class="font-bold text-amber-800 text-base md:text-lg mb-3 flex items-center space-x-2">
+          <span>📚</span> <span>Bí kíp Danh Từ Số Nhiều siêu tốc:</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm">
+          <div class="bg-white p-2.5 rounded-xl border border-amber-100">
+            <b class="text-sky-600">1. Thông thường:</b> Thêm <b class="text-amber-600">-s</b><br>
+            <span class="text-gray-500">Ví dụ: cat ➔ cats, dog ➔ dogs</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-amber-100">
+            <b class="text-sky-600">2. Kết thúc ch, sh, s, x, o:</b> Thêm <b class="text-amber-600">-es</b><br>
+            <span class="text-gray-500">Ví dụ: box ➔ boxes, bus ➔ buses</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-amber-100">
+            <b class="text-sky-600">3. Phụ âm + y:</b> Đổi y thành <b class="text-amber-600">-ies</b><br>
+            <span class="text-gray-500">Ví dụ: baby ➔ babies (toy ➔ toys)</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-amber-100">
+            <b class="text-sky-600">4. Từ đặc biệt (Bất quy tắc):</b><br>
+            <span class="text-gray-500">Ví dụ: child ➔ children, foot ➔ feet</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center pt-2">
+        <button onclick="startGame()" class="btn-pop bg-yellow-400 hover:bg-yellow-500 text-yellow-900 font-bold text-lg md:text-xl py-3 px-10 rounded-2xl border-b-4 border-yellow-600 shadow-md">
+          BẮT ĐẦU CHƠI NGAY! 🚀
+        </button>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH CHƠI GAME (PLAY SCREEN) -->
+    <div id="screen-play" class="hidden space-y-6">
+      
+      <!-- Thanh tiến trình & Điểm số -->
+      <div class="flex flex-col space-y-2">
+        <div class="flex items-center justify-between text-sm font-bold text-gray-600">
+          <span id="txt-progress">Câu 1/30</span>
+          <span id="txt-score-tracker" class="text-yellow-600 flex items-center space-x-1">
+            <span>⭐</span> <span id="current-stars">0</span> điểm
+          </span>
+        </div>
+        <div class="w-full bg-gray-100 h-4 rounded-full overflow-hidden border border-gray-200">
+          <div id="progress-bar" class="bg-sky-400 h-full w-0 rounded-full transition-all duration-300"></div>
+        </div>
+      </div>
+
+      <!-- Thẻ câu hỏi -->
+      <div id="question-card" class="bg-sky-50 border-2 border-sky-100 rounded-2xl p-5 md:p-6 space-y-5">
+        <!-- Đề bài -->
+        <div class="space-y-2">
+          <span class="inline-block bg-sky-200 text-sky-800 font-bold px-3 py-1 text-xs rounded-full uppercase tracking-wider" id="badge-question-type">Trắc nghiệm</span>
+          <div id="question-text" class="text-lg md:text-xl font-bold text-gray-800 leading-relaxed">
+            Chọn dạng số nhiều của từ: <b>cat</b> (con mèo)
+          </div>
+        </div>
+
+        <!-- Vùng đáp án (Thay đổi động theo kiểu câu hỏi) -->
+        <div id="answers-container">
+          <!-- Các nút trắc nghiệm hoặc Ô nhập liệu sẽ được chèn vào đây -->
+        </div>
+      </div>
+
+      <!-- Bảng thông báo Đúng/Sai (Ẩn mặc định, hiện sau khi nộp bài) -->
+      <div id="feedback-panel" class="hidden rounded-2xl p-5 border-2 transition-all duration-300">
+        <div class="flex items-start space-x-3">
+          <span id="feedback-icon" class="text-3xl"></span>
+          <div class="space-y-1 flex-1">
+            <h4 id="feedback-title" class="font-bold text-lg">Đúng rồi! Cực giỏi!</h4>
+            <p id="feedback-answer-reveal" class="text-sm font-semibold text-gray-700"></p>
+            <div class="bg-white bg-opacity-60 p-2.5 rounded-xl border border-gray-100 mt-2">
+              <p class="text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">💡 Mẹo nhỏ cho bé:</p>
+              <p id="feedback-explanation" class="text-xs md:text-sm text-gray-600 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thanh điều hướng câu tiếp theo -->
+      <div class="flex justify-end pt-2">
+        <button id="next-btn" onclick="nextQuestion()" class="btn-pop bg-sky-500 hover:bg-sky-600 text-white font-bold text-base py-3 px-8 rounded-xl border-b-4 border-sky-700 shadow-md flex items-center space-x-2 hidden">
+          <span>Câu tiếp theo</span>
+          <span>➡️</span>
+        </button>
+        <button id="view-results-btn" onclick="finishGame()" class="btn-pop bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-base py-3 px-8 rounded-xl border-b-4 border-emerald-700 shadow-md flex items-center space-x-2 hidden">
+          <span>Xem kết quả</span>
+          <span>🏆</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH KẾT QUẢ (RESULTS SCREEN) -->
+    <div id="screen-results" class="hidden space-y-6">
+      <div class="text-center space-y-4">
+        <!-- SVG Cúp vàng -->
+        <div id="result-medal-container" class="relative inline-block">
+          <svg class="w-32 h-32 mx-auto" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="45" fill="#FEF08A" />
+            <path d="M30,30 L70,30 L65,65 Q50,75 35,65 Z" fill="#FBBF24" stroke="#F59E0B" stroke-width="4"/>
+            <path d="M35,65 L65,65 L60,80 L40,80 Z" fill="#D97706" />
+            <rect x="30" y="80" width="40" height="10" rx="3" fill="#B45309" />
+            <path d="M30,35 H20 C15,35 15,50 20,50 H31" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+            <path d="M70,35 H80 C85,35 85,50 80,50 H69" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="50,40 53,47 60,47 55,52 57,59 50,55 43,59 45,52 40,47 47,47" fill="#FFFFFF" />
+          </svg>
+        </div>
+
+        <h2 id="result-badge" class="text-2xl md:text-3xl font-extrabold text-gray-800">Excellent! ⭐⭐⭐</h2>
+        <p id="result-text" class="text-gray-600 text-sm md:text-base max-w-md mx-auto">Chúc mừng bé đã xuất sắc vượt qua các danh từ khó nhằn!</p>
+        
+        <!-- Bảng điểm chi tiết -->
+        <div class="inline-flex space-x-6 justify-center bg-sky-50 rounded-2xl p-4 px-6 md:px-10 border-2 border-sky-100">
+          <div class="text-center">
+            <p class="text-xs text-sky-400 font-bold uppercase tracking-wider">Đúng</p>
+            <p id="result-score" class="text-2xl md:text-3xl font-bold text-sky-600">0/30</p>
+          </div>
+          <div class="border-l border-sky-200"></div>
+          <div class="text-center">
+            <p class="text-xs text-sky-400 font-bold uppercase tracking-wider">Tỷ lệ</p>
+            <p id="result-percent" class="text-2xl md:text-3xl font-bold text-sky-600">0%</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab xem lại toàn bộ câu hỏi (Review Board) -->
+      <div class="border-t border-gray-100 pt-5">
+        <button onclick="toggleReviewBoard()" class="w-full flex items-center justify-between bg-gray-50 hover:bg-gray-100 p-4 rounded-xl border border-gray-200 font-bold text-gray-700 text-sm md:text-base transition-colors">
+          <span>📝 Xem lại chi tiết 30 câu hỏi</span>
+          <span id="review-chevron">▼</span>
+        </button>
+
+        <div id="review-board-content" class="hidden mt-4 space-y-3 max-h-72 overflow-y-auto pr-2">
+          <!-- Bảng review câu hỏi được tiêm động từ JS -->
+        </div>
+      </div>
+
+      <!-- Nút làm lại -->
+      <div class="text-center pt-3">
+        <button onclick="startGame()" class="btn-pop bg-yellow-400 hover:bg-yellow-500 text-yellow-900 font-bold text-base md:text-lg py-3 px-8 rounded-2xl border-b-4 border-yellow-600 shadow-md inline-flex items-center space-x-2">
+          <span>Chơi Lại Từ Đầu</span>
+          <span>🔄</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // NGÂN HÀNG 30 CÂU HỎI CHUẨN (gồm 15 câu trắc nghiệm MCQ và 15 câu điền từ viết hoa/thường)
+    const originalQuestions = [
+      {
+        id: 1,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>cat</b> (con mèo)",
+        options: ["cats", "caties", "cates"],
+        answer: "cats",
+        ruleExplanation: "Đây là quy tắc thông thường, chúng ta chỉ cần thêm <b>-s</b> vào sau danh từ thôi nhé! 🐱"
+      },
+      {
+        id: 2,
+        type: "input",
+        text: "Điền từ thích hợp vào chỗ trống:<br><b>There are two ___ (dog) in the yard.</b>",
+        answer: "dogs",
+        ruleExplanation: "Với từ 'dog', chúng mình thêm <b>-s</b> ở dạng số nhiều để chỉ nhiều chú chó nhé! 🐶"
+      },
+      {
+        id: 3,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>book</b> (quyển sách)",
+        options: ["books", "bookes", "bookies"],
+        answer: "books",
+        ruleExplanation: "Quy tắc cơ bản: Thêm <b>-s</b> vào sau 'book' thành 'books' nè! 📚"
+      },
+      {
+        id: 4,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>apple</b> (quả táo)",
+        options: ["apples", "appleses", "applis"],
+        answer: "apples",
+        ruleExplanation: "Quả táo 'apple' đã có sẵn chữ 'e' ở cuối, ta chỉ việc thêm <b>-s</b> thôi! 🍎"
+      },
+      {
+        id: 5,
+        type: "input",
+        text: "Điền từ thích hợp vào chỗ trống:<br><b>I have five ___ (pen) in my bag.</b>",
+        answer: "pens",
+        ruleExplanation: "Để chỉ nhiều chiếc bút máy 'pen', bé hãy thêm <b>-s</b> nhé! 🖊️"
+      },
+      {
+        id: 6,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>cup</b> (cái cốc)",
+        options: ["cups", "cupes", "cuppes"],
+        answer: "cups",
+        ruleExplanation: "Chỉ cần thêm <b>-s</b> để biến một cái cốc 'cup' thành nhiều cái cốc 'cups'! 🥛"
+      },
+      {
+        id: 7,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>box</b> (chiếc hộp)",
+        options: ["boxes", "boxs", "boxies"],
+        answer: "boxes",
+        ruleExplanation: "Danh từ kết thúc bằng chữ <b>x</b>, bé phải thêm đuôi <b>-es</b> nhé! 📦"
+      },
+      {
+        id: 8,
+        type: "input",
+        text: "Điền từ thích hợp vào chỗ trống:<br><b>There are two yellow ___ (bus) at the bus stop.</b>",
+        answer: "buses",
+        ruleExplanation: "Danh từ kết thúc bằng chữ <b>s</b>, chúng ta thêm đuôi <b>-es</b> thành 'buses' nha! 🚌"
+      },
+      {
+        id: 9,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>watch</b> (đồng hồ đeo tay)",
+        options: ["watches", "watchs", "watchies"],
+        answer: "watches",
+        ruleExplanation: "Danh từ kết thúc bằng đuôi <b>ch</b>, bé thêm <b>-es</b> để thành 'watches' nhé! ⌚"
+      },
+      {
+        id: 10,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>brush</b> (cái bàn chải)",
+        options: ["brushes", "brushs", "brushies"],
+        answer: "brushes",
+        ruleExplanation: "Danh từ kết thúc bằng đuôi <b>sh</b>, bé hãy thêm đuôi <b>-es</b> nha! 🪥"
+      },
+      {
+        id: 11,
+        type: "input",
+        text: "Điền từ thích hợp vào chỗ trống:<br><b>Can you wash these dirty ___ (dish)?</b>",
+        answer: "dishes",
+        ruleExplanation: "Từ 'dish' kết thúc bằng <b>sh</b>, nên dạng số nhiều của nó là 'dishes' (thêm <b>-es</b>) đấy! 🍽️"
+      },
+      {
+        id: 12,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>glass</b> (cái cốc thủy tinh)",
+        options: ["glasses", "glasss", "glassies"],
+        answer: "glasses",
+        ruleExplanation: "Từ 'glass' kết thúc bằng chữ <b>ss</b>, bé thêm đuôi <b>-es</b> nhé! 🥛"
+      },
+      {
+        id: 13,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>tomato</b> (quả cà chua)",
+        options: ["tomatoes", "tomatos", "tomatoies"],
+        answer: "tomatoes",
+        ruleExplanation: "Từ 'tomato' kết thúc bằng nguyên âm <b>o</b> (trước là một phụ âm), bé thêm đuôi <b>-es</b> nha! 🍅"
+      },
+      {
+        id: 14,
+        type: "input",
+        text: "Điền từ thích hợp vào chỗ trống:<br><b>I like eating sweet ___ (potato).</b>",
+        answer: "potatoes",
+        ruleExplanation: "Từ 'potato' kết thúc bằng chữ <b>o</b>, khi chuyển sang số nhiều ta thêm <b>-es</b> thành 'potatoes'! 🥔"
+      },
+      {
+        id: 15,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>fox</b> (con cáo)",
+        options: ["foxes", "foxs", "foxies"],
+        answer: "foxes",
+        ruleExplanation: "Danh từ kết thúc bằng chữ <b>x</b> thì chúng mình thêm đuôi <b>-es</b> nhé! 🦊"
+      },
+      {
+        id: 16,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>baby</b> (em bé)",
+        options: ["babies", "babys", "babyes"],
+        answer: "babies",
+        ruleExplanation: "Từ 'baby' kết thúc bằng chữ <b>y</b> (trước đó là phụ âm 'b'). Bé hãy đổi <b>y</b> thành <b>i</b> rồi thêm <b>-es</b> nhé! 👶"
+      },
+      {
+        id: 17,
+        type: "input",
+        text: "Điền từ thích hợp vào chỗ trống:<br><b>Hanoi and Da Nang are beautiful ___ (city).</b>",
+        answer: "cities",
+        ruleExplanation: "Với từ 'city' kết thúc bằng phụ âm + <b>y</b>, bé đổi <b>y</b> thành <b>i</b> rồi thêm <b>-es</b> để tạo thành 'cities'. 🏙️"
+      },
+      {
+        id: 18,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>toy</b> (đồ chơi)",
+        options: ["toys", "toies", "toyes"],
+        answer: "toys",
+        ruleExplanation: "Từ 'toy' có chữ <b>y</b> ở cuối nhưng trước nó là nguyên âm <b>o</b> (o, e, a, u, i). Vì vậy, bé chỉ cần thêm <b>-s</b> thôi nhé! 🧸"
+      },
+      {
+        id: 19,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>fly</b> (con ruồi)",
+        options: ["flies", "flys", "flyes"],
+        answer: "flies",
+        ruleExplanation: "Từ 'fly' kết thúc bằng phụ âm + <b>y</b>, chúng mình đổi <b>y</b> thành <b>i</b> rồi thêm <b>-es</b> nha! 🪰"
+      },
+      {
+        id: 20,
+        type: "input",
+        text: "Điền từ thích hợp vào chỗ trống:<br><b>The ___ (boy) are playing in the schoolyard.</b>",
+        answer: "boys",
+        ruleExplanation: "Từ 'boy' kết thúc bằng nguyên âm + <b>y</b> (vần oy), nên ta chỉ cần thêm <b>-s</b> thành 'boys' thôi! 👦"
+      },
+      {
+        id: 21,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>strawberry</b> (quả dâu tây)",
+        options: ["strawberries", "strawberrys", "strawberrieses"],
+        answer: "strawberries",
+        ruleExplanation: "Từ 'strawberry' kết thúc bằng phụ âm 'r' + <b>y</b>, hãy đổi <b>y</b> thành <b>i</b> rồi thêm <b>-es</b>! 🍓"
+      },
+      {
+        id: 22,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>party</b> (bữa tiệc)",
+        options: ["parties", "partys", "partyes"],
+        answer: "parties",
+        ruleExplanation: "Từ 'party' kết thúc bằng <b>y</b> sau một phụ âm, đổi thành <b>-ies</b> thành 'parties' nhé! 🎉"
+      },
+      {
+        id: 23,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>foot</b> (bàn chân)",
+        options: ["feet", "foots", "feets"],
+        answer: "feet",
+        ruleExplanation: "Đây là danh từ <b>bất quy tắc</b> đặc biệt! Từ 'foot' đổi chữ <b>oo</b> thành <b>ee</b> để biến thành 'feet' (các bàn chân) nhé! 🦶"
+      },
+      {
+        id: 24,
+        type: "input",
+        text: "Điền từ thích hợp vào chỗ trống:<br><b>Three ___ (child) are reading books in the library.</b>",
+        answer: "children",
+        ruleExplanation: "Một trường hợp <b>bất quy tắc</b> cực quen thuộc! Một đứa trẻ là 'child', nhưng nhiều đứa trẻ phải là 'children' nha! 👶"
+      },
+      {
+        id: 25,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>man</b> (người đàn ông)",
+        options: ["men", "mans", "mens"],
+        answer: "men",
+        ruleExplanation: "Danh từ <b>bất quy tắc</b>: 'man' sẽ biến đổi thành 'men' ở dạng số nhiều. Bé nhớ kỹ nhé! 👨"
+      },
+      {
+        id: 26,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>tooth</b> (chiếc răng)",
+        options: ["teeth", "tooths", "teeths"],
+        answer: "teeth",
+        ruleExplanation: "Tương tự như bàn chân, chiếc răng 'tooth' chuyển sang số nhiều sẽ đổi <b>oo</b> thành <b>ee</b> là 'teeth'! 🦷"
+      },
+      {
+        id: 27,
+        type: "input",
+        text: "Điền từ thích hợp vào chỗ trống:<br><b>The cat is chasing three small ___ (mouse).</b>",
+        answer: "mice",
+        ruleExplanation: "Danh từ <b>bất quy tắc</b> cực kỳ ngộ nghĩnh: một chú chuột là 'mouse', nhưng từ hai chú chuột trở lên phải dùng từ 'mice' nhé! 🐭"
+      },
+      {
+        id: 28,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>woman</b> (người phụ nữ)",
+        options: ["women", "womans", "womens"],
+        answer: "women",
+        ruleExplanation: "Danh từ <b>bất quy tắc</b>: Một người phụ nữ là 'woman', nhiều người phụ nữ biến đổi thành 'women'! 👩"
+      },
+      {
+        id: 29,
+        type: "mcq",
+        text: "Chọn dạng số nhiều của từ: <b>leaf</b> (chiếc lá)",
+        options: ["leaves", "leafs", "leafes"],
+        answer: "leaves",
+        ruleExplanation: "Danh từ kết thúc bằng chữ <b>f</b> hoặc <b>fe</b>, ta đổi <b>f/fe</b> thành chữ <b>v</b> rồi thêm đuôi <b>-es</b> nha! 🍃"
+      },
+      {
+        id: 30,
+        type: "input",
+        text: "Điền từ thích hợp vào chỗ trống:<br><b>Be careful! There are three sharp ___ (knife) here.</b>",
+        answer: "knives",
+        ruleExplanation: "Từ 'knife' kết thúc bằng đuôi <b>fe</b>. Bé đổi thành <b>v</b> rồi thêm <b>-es</b> thành 'knives' nhé! 🔪"
+      }
+    ];
+
+    // TRẠNG THÁI TRÒ CHƠI
+    let state = {
+      questions: [],
+      currentIdx: 0,
+      score: 0,
+      soundEnabled: true,
+      userAnswers: [] // Lưu vết đáp án người dùng chọn: { question, select, isCorrect }
+    };
+
+    // QUẢN LÝ NHẠC / HIỆU ỨNG ÂM THANH SỬ DỤNG WEB AUDIO API (KHÔNG CẦN FILE NGOÀI)
+    function playAudio(type) {
+      if (!state.soundEnabled) return;
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          // Âm vui tươi, tăng nốt nhanh
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+          osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.12); // E5
+          osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.24); // G5
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.4);
+        } else if (type === 'incorrect') {
+          // Âm buzzer trầm buồn
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+          osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+          gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.35);
+        } else if (type === 'click') {
+          // Âm pop nhẹ
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.08);
+        }
+      } catch (e) {
+        console.log("AudioContext blocked or not supported by browser");
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const soundBtn = document.getElementById('sound-btn');
+      const soundSvg = document.getElementById('sound-svg');
+      
+      if (state.soundEnabled) {
+        soundBtn.className = "bg-sky-100 text-sky-600 p-2.5 rounded-full hover:bg-sky-200 transition-colors flex items-center justify-center";
+        soundSvg.innerHTML = `
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M12 18.75V5.25L7.75 9.5H4.5v5h3.25L12 18.75z" />
+        `;
+        playAudio('click');
+      } else {
+        soundBtn.className = "bg-gray-100 text-gray-400 p-2.5 rounded-full hover:bg-gray-200 transition-colors flex items-center justify-center";
+        soundSvg.innerHTML = `
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        `;
+      }
+    }
+
+    // THUẬT TOÁN TRỘN ĐỀ BÀI (FISHER-YATES SHUFFLE)
+    function shuffleArray(array) {
+      let shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    // KHỞI ĐỘNG GAME
+    function startGame() {
+      playAudio('click');
+      stopConfetti();
+      
+      // Trộn ngẫu nhiên câu hỏi từ ngân hàng
+      state.questions = shuffleArray(originalQuestions);
+      state.currentIdx = 0;
+      state.score = 0;
+      state.userAnswers = [];
+
+      // Chuyển màn hình
+      document.getElementById('screen-welcome').classList.add('hidden');
+      document.getElementById('screen-results').classList.add('hidden');
+      document.getElementById('screen-play').classList.remove('hidden');
+
+      renderQuestion();
+    }
+
+    // HIỂN THỊ CÂU HỎI
+    function renderQuestion() {
+      // Ẩn panel feedback và các nút tiếp theo
+      document.getElementById('feedback-panel').classList.add('hidden');
+      document.getElementById('next-btn').classList.add('hidden');
+      document.getElementById('view-results-btn').classList.add('hidden');
+
+      const question = state.questions[state.currentIdx];
+      
+      // Cập nhật progress bar & text
+      const progressText = `Câu ${state.currentIdx + 1} / ${state.questions.length}`;
+      document.getElementById('txt-progress').innerText = progressText;
+      document.getElementById('current-stars').innerText = state.score;
+      
+      const percent = ((state.currentIdx) / state.questions.length) * 100;
+      document.getElementById('progress-bar').style.width = `${percent}%`;
+
+      // Cập nhật nhãn kiểu câu hỏi
+      const badge = document.getElementById('badge-question-type');
+      if (question.type === 'mcq') {
+        badge.innerText = "Trắc nghiệm 👆";
+        badge.className = "inline-block bg-sky-200 text-sky-800 font-bold px-3 py-1 text-xs rounded-full uppercase tracking-wider";
+      } else {
+        badge.innerText = "Tự nhập ✍️";
+        badge.className = "inline-block bg-purple-200 text-purple-800 font-bold px-3 py-1 text-xs rounded-full uppercase tracking-wider";
+      }
+
+      // Đề bài
+      document.getElementById('question-text').innerHTML = question.text;
+
+      // Xây dựng khu vực câu trả lời
+      const ansContainer = document.getElementById('answers-container');
+      ansContainer.innerHTML = '';
+
+      if (question.type === 'mcq') {
+        // Trộn các phương án lựa chọn để tạo sự thú vị
+        const shuffledOptions = shuffleArray(question.options);
+        
+        const grid = document.createElement('div');
+        grid.className = "grid grid-cols-1 md:grid-cols-3 gap-3 pt-2";
+
+        shuffledOptions.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.innerHTML = `<b>${opt}</b>`;
+          btn.className = "ans-option-btn text-left md:text-center p-4 bg-white hover:bg-sky-100 border-2 border-sky-200 hover:border-sky-400 rounded-2xl text-lg text-gray-700 transition-all font-semibold btn-pop flex justify-between md:justify-center items-center shadow-sm";
+          btn.onclick = () => selectOption(btn, opt);
+          grid.appendChild(btn);
+        });
+
+        ansContainer.appendChild(grid);
+      } else {
+        // Dạng nhập đáp án
+        const formDiv = document.createElement('div');
+        formDiv.className = "flex flex-col md:flex-row space-y-3 md:space-y-0 md:space-x-3 pt-2";
+
+        const input = document.createElement('input');
+        input.type = "text";
+        input.id = "txt-answer-input";
+        input.placeholder = "Ví dụ: cats, boxes...";
+        input.className = "flex-1 p-4 border-2 border-purple-200 focus:border-purple-500 rounded-2xl text-lg font-bold text-center outline-none transition-all shadow-inner focus:ring-4 focus:ring-purple-100 uppercase-lower-control";
+        
+        // Bắt sự kiện nhấn Enter để nộp bài nhanh
+        input.onkeydown = (e) => {
+          if (e.key === 'Enter') {
+            submitInputAnswer();
+          }
+        };
+
+        const submitBtn = document.createElement('button');
+        submitBtn.id = "submit-input-btn";
+        submitBtn.onclick = submitInputAnswer;
+        submitBtn.innerHTML = "<b>Nộp đáp án 🌟</b>";
+        submitBtn.className = "bg-purple-500 hover:bg-purple-600 text-white font-bold p-4 px-8 rounded-2xl border-b-4 border-purple-700 transition-all active:translate-y-1 shadow-md";
+
+        formDiv.appendChild(input);
+        formDiv.appendChild(submitBtn);
+        ansContainer.appendChild(formDiv);
+
+        // Autofocus vào input
+        setTimeout(() => input.focus(), 100);
+      }
+    }
+
+    // XỬ LÝ LỰA CHỌN TRẮC NGHIỆM (MCQ)
+    function selectOption(selectedBtn, chosenOpt) {
+      const question = state.questions[state.currentIdx];
+      const isCorrect = chosenOpt === question.answer;
+
+      // Vô hiệu hóa tất cả nút
+      document.querySelectorAll('.ans-option-btn').forEach(btn => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-sky-100', 'hover:border-sky-400', 'btn-pop');
+        
+        // Hiện màu sắc các câu trả lời
+        const btnText = btn.innerText.trim();
+        if (btnText === question.answer) {
+          btn.className += " bg-green-100 border-green-500 text-green-700";
+          btn.innerHTML += " <span>✅</span>";
+        } else if (btnText === chosenOpt && !isCorrect) {
+          btn.className += " bg-red-100 border-red-500 text-red-700 shake-effect";
+          btn.innerHTML += " <span>❌</span>";
+        } else {
+          btn.className += " bg-gray-50 border-gray-200 text-gray-400 opacity-60";
+        }
+      });
+
+      processAnswerResult(isCorrect, chosenOpt);
+    }
+
+    // XỬ LÝ NỘP ĐÁP ÁN ĐIỀN TỪ (INPUT)
+    function submitInputAnswer() {
+      const inputEl = document.getElementById('txt-answer-input');
+      const chosenOpt = inputEl.value.trim().toLowerCase();
+
+      if (!chosenOpt) {
+        // Hiệu ứng cảnh báo nếu để trống
+        inputEl.classList.add('border-red-400', 'shake-effect');
+        setTimeout(() => inputEl.classList.remove('shake-effect'), 500);
+        return;
+      }
+
+      const question = state.questions[state.currentIdx];
+      const isCorrect = chosenOpt === question.answer.toLowerCase();
+
+      // Khóa ô input và nút nộp
+      inputEl.disabled = true;
+      document.getElementById('submit-input-btn').disabled = true;
+      document.getElementById('submit-input-btn').className = "bg-gray-300 text-gray-500 font-bold p-4 px-8 rounded-2xl cursor-not-allowed";
+
+      if (isCorrect) {
+        inputEl.className = "flex-1 p-4 border-2 border-green-500 bg-green-50 rounded-2xl text-lg font-bold text-center text-green-700 outline-none";
+      } else {
+        inputEl.className = "flex-1 p-4 border-2 border-red-500 bg-red-50 rounded-2xl text-lg font-bold text-center text-red-700 outline-none shake-effect";
+      }
+
+      processAnswerResult(isCorrect, chosenOpt);
+    }
+
+    // XỬ LÝ LOGIC CHUNG KHI CÓ KẾT QUẢ ĐÚNG / SAI
+    function processAnswerResult(isCorrect, userSelection) {
+      const question = state.questions[state.currentIdx];
+      
+      if (isCorrect) {
+        state.score++;
+        playAudio('correct');
+      } else {
+        playAudio('incorrect');
+      }
+
+      // Lưu kết quả của bé vào bộ nhớ để hiện review sau cùng
+      state.userAnswers.push({
+        question: question,
+        userSelection: userSelection || "(trống)",
+        isCorrect: isCorrect
+      });
+
+      // Hiển thị Điểm số real-time
+      document.getElementById('current-stars').innerText = state.score;
+
+      // Cấu hình bảng phản hồi
+      const feedbackPanel = document.getElementById('feedback-panel');
+      const fbIcon = document.getElementById('feedback-icon');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbAnswerReveal = document.getElementById('feedback-answer-reveal');
+      const fbExplanation = document.getElementById('feedback-explanation');
+
+      feedbackPanel.classList.remove('hidden');
+
+      if (isCorrect) {
+        feedbackPanel.className = "rounded-2xl p-5 border-2 border-green-200 bg-green-50 text-green-800 transition-all duration-300";
+        fbIcon.innerText = "🎉";
+        fbTitle.innerText = "Chính xác! Bé giỏi quá!";
+        fbAnswerReveal.innerHTML = `Đáp án đúng là: <b class="text-green-700 text-lg uppercase">${question.answer}</b>`;
+      } else {
+        feedbackPanel.className = "rounded-2xl p-5 border-2 border-red-200 bg-red-50 text-red-800 transition-all duration-300";
+        fbIcon.innerText = "🧸";
+        fbTitle.innerText = "Tiếc quá! Chưa đúng rồi bé ơi.";
+        fbAnswerReveal.innerHTML = `Đáp án đúng phải là: <b class="text-green-600 text-lg uppercase">${question.answer}</b> ${userSelection ? `(Bé đã nhập: <span class="text-red-500 line-through">${userSelection}</span>)` : ''}`;
+      }
+
+      fbExplanation.innerHTML = question.ruleExplanation;
+
+      // Điều khiển các nút điều hướng
+      if (state.currentIdx < state.questions.length - 1) {
+        document.getElementById('next-btn').classList.remove('hidden');
+      } else {
+        document.getElementById('view-results-btn').classList.remove('hidden');
+      }
+    }
+
+    // CHUYỂN QUA CÂU TIẾP THEO
+    function nextQuestion() {
+      playAudio('click');
+      state.currentIdx++;
+      renderQuestion();
+    }
+
+    // HOÀN THÀNH GAME - HIỂN THỊ MÀN HÌNH KẾT QUẢ
+    function finishGame() {
+      playAudio('click');
+      
+      document.getElementById('screen-play').classList.add('hidden');
+      document.getElementById('screen-results').classList.remove('hidden');
+
+      const totalQs = state.questions.length;
+      const score = state.score;
+      const percent = Math.round((score / totalQs) * 100);
+
+      document.getElementById('result-score').innerText = `${score} / ${totalQs}`;
+      document.getElementById('result-percent').innerText = `${percent}%`;
+
+      // Tạo các mức nhận xét dễ thương cho bé lớp 3
+      const badgeEl = document.getElementById('result-badge');
+      const descEl = document.getElementById('result-text');
+      const medalContainer = document.getElementById('result-medal-container');
+
+      if (percent >= 90) { // 27 - 30 câu đúng
+        badgeEl.innerText = "Excellent! ✨ Quá Xuất Sắc!";
+        badgeEl.className = "text-2xl md:text-3xl font-extrabold text-emerald-600";
+        descEl.innerText = "Bé thật là siêu nhân! Bé đã làm chủ hoàn toàn tất cả các dạng danh từ số nhiều trong tiếng Anh rồi đó! 🏆";
+        startConfetti(); // Bắn pháo hoa chúc mừng
+      } else if (percent >= 60) { // 18 - 26 câu đúng
+        badgeEl.innerText = "Good job! 👍 Làm Tốt Lắm!";
+        badgeEl.className = "text-2xl md:text-3xl font-extrabold text-sky-600";
+        descEl.innerText = "Thầy Cú rất tự hào về bé! Bé chỉ cần chú ý thêm một số từ đặc biệt bất quy tắc nữa thôi là đạt điểm tuyệt đối rồi! ⭐";
+        startConfetti(); // Cổ vũ nhẹ
+      } else { // Dưới 18 câu đúng
+        badgeEl.innerText = "Try again! 💪 Cố Lên Bé Ơi!";
+        badgeEl.className = "text-2xl md:text-3xl font-extrabold text-amber-600";
+        descEl.innerText = "Không sao cả đâu bé yêu! Chúng mình cùng xem lại lỗi sai ở bảng bên dưới rồi nhấn nút chơi lại để ôn tập lại nhé!";
+      }
+
+      // Xây dựng Bảng Review chi tiết 30 câu hỏi
+      buildReviewBoard();
+    }
+
+    // QUẢN LÝ ĐÓNG MỞ BẢNG REVIEW CÂU HỎI
+    function toggleReviewBoard() {
+      playAudio('click');
+      const board = document.getElementById('review-board-content');
+      const chevron = document.getElementById('review-chevron');
+      if (board.classList.contains('hidden')) {
+        board.classList.remove('hidden');
+        chevron.innerText = "▲";
+      } else {
+        board.classList.add('hidden');
+        chevron.innerText = "▼";
+      }
+    }
+
+    // XÂY DỰNG NỘI DUNG REVIEW
+    function buildReviewBoard() {
+      const container = document.getElementById('review-board-content');
+      container.innerHTML = '';
+
+      state.userAnswers.forEach((ans, i) => {
+        const item = document.createElement('div');
+        item.className = `p-4 rounded-xl border-2 text-xs md:text-sm ${ans.isCorrect ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100'} flex flex-col space-y-1.5`;
+
+        item.innerHTML = `
+          <div class="flex items-center justify-between font-bold">
+            <span class="${ans.isCorrect ? 'text-green-700' : 'text-red-700'}">Câu ${i + 1}: ${ans.isCorrect ? 'Chính xác! ✅' : 'Chưa đúng! ❌'}</span>
+          </div>
+          <p class="text-gray-700 font-semibold">${ans.question.text}</p>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+            <span>Đáp án của bé: <b class="${ans.isCorrect ? 'text-green-600' : 'text-red-500'} uppercase">${ans.userSelection}</b></span>
+            <span>Đáp án đúng: <b class="text-green-600 uppercase">${ans.question.answer}</b></span>
+          </div>
+          <p class="text-gray-500 italic border-t border-dashed mt-1 pt-1 text-xs">💡 ${ans.question.ruleExplanation}</p>
+        `;
+
+        container.appendChild(item);
+      });
+    }
+
+    // --- HIỆU ỨNG PHÁO HOA TỰ CHẠY TRÊN CANVAS ---
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let confetti = [];
+    let animationFrameId;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    class ConfettiPiece {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height - canvas.height;
+        this.r = Math.random() * 8 + 4;
+        this.d = Math.random() * canvas.height;
+        this.color = ["#FFC107", "#03A9F4", "#4CAF50", "#E91E63", "#9C27B0", "#FF5722", "#00BCD4"][Math.floor(Math.random() * 7)];
+        this.tilt = Math.random() * 10 - 5;
+        this.tiltAngleIncremental = Math.random() * 0.07 + 0.02;
+        this.tiltAngle = 0;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.lineWidth = this.r / 1.5;
+        ctx.strokeStyle = this.color;
+        ctx.moveTo(this.x + this.tilt + this.r / 3, this.y);
+        ctx.lineTo(this.x + this.tilt, this.y + this.tilt + this.r / 3);
+        ctx.stroke();
+      }
+    }
+
+    function setupConfetti() {
+      confetti = [];
+      for (let i = 0; i < 150; i++) {
+        confetti.push(new ConfettiPiece());
+      }
+    }
+
+    function updateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let remaining = 0;
+      for (let i = 0; i < confetti.length; i++) {
+        let p = confetti[i];
+        p.tiltAngle += p.tiltAngleIncremental;
+        p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2.5;
+        p.tilt = Math.sin(p.tiltAngle - i / 3) * 15;
+
+        if (p.y <= canvas.height) {
+          remaining++;
+        }
+        p.draw();
+      }
+      if (remaining > 0) {
+        animationFrameId = requestAnimationFrame(updateConfetti);
+      }
+    }
+
+    function startConfetti() {
+      resizeCanvas();
+      setupConfetti();
+      updateConfetti();
+    }
+
+    function stopConfetti() {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  </script>
+</body>
+</html>
